@@ -10,6 +10,6 @@ IMAGE="${VOUCH_IMAGE:-vouch-handover:latest}"
 
 exec docker run --rm -i \
   -e GEMINI_API_KEY="${GEMINI_API_KEY:-}" \
-  -e GEMINI_MODEL="${GEMINI_MODEL:-gemini-2.0-flash}" \
+  -e GEMINI_MODEL="${GEMINI_MODEL:-gemini-flash-latest}" \
   -e LOG_LEVEL="${LOG_LEVEL:-info}" \
   "$IMAGE" "$@"

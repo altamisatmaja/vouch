@@ -49,6 +49,6 @@ export const config: Config = {
   logLevel: process.env.LOG_LEVEL ?? 'info',
   gemini: {
     apiKey: process.env.GEMINI_API_KEY,
-    model: process.env.GEMINI_MODEL ?? 'gemini-2.0-flash',
+    model: process.env.GEMINI_MODEL ?? 'gemini-flash-latest',
   },
 };
