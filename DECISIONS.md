@@ -54,10 +54,17 @@
   (system vs relief log disagree) could drive a wrong financial decision if resolved
   one way silently. Flagging hands the judgment to a human with authority — that's what
   makes the output trustworthy rather than merely tidy._
-- **Action-first output** (on fire / pending / FYI), JSON + simple HTML (Tailwind).
+- **Action-first output** (on fire / pending / FYI), JSON + HTML (Tailwind).
   Priority is content-driven and explainable; **departure urgency is gated to the target
   shift** so a "guest leaving" note from two nights ago doesn't stay "on fire" forever,
   while a passport locked in a room safe stays on fire on its own merit.
+- **HTML is an "operations report", not a demo.** Deliberately restyled for a tired 7am
+  manager and for many hotels: a one-glance **verdict banner** ("Action needed before
+  service — N on fire"), a triage scoreboard, then the three sections. **Colour is a
+  signal, not decoration** — red is reserved for on-fire/danger, amber for
+  pending/needs-info, muted green for resolved, everything else neutral ink-on-paper;
+  colour is always paired with a text label (accessibility), source refs are monospace,
+  and the page is print-friendly. Still Play-CDN utilities only (no custom config/CSS).
 - **`requests.http`** — a REST Client / JetBrains HTTP file mirroring the brief's
   scenarios (health, the curl-able sample, POST from the dataset, an inline multilingual
   trap example, content negotiation, and the 400/404 cases) for quick manual testing.
