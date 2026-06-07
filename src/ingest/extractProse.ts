@@ -48,7 +48,7 @@ function normalizeWhitespace(text: string): string {
 /** Parse a "27 May" style date from a section heading into "YYYY-MM-DD"; null if none. */
 function parseHeadingDate(heading: string, year: number): string | null {
   const match = /(\d{1,2})\s+([A-Za-z]{3,})/.exec(heading);
-  if (!match) return null;
+  if (!match || !match[1] || !match[2]) return null;
   const day = match[1].padStart(2, '0');
   const month = MONTHS[match[2].slice(0, 3).toLowerCase()];
   if (!month) return null;
@@ -73,7 +73,8 @@ function splitIntoSections(prose: string, opts: ExtractProseOptions): Section[] 
   for (const line of lines) {
     const heading = /^#{2,}\s+(.*)$/.exec(line);
     if (heading) {
-      const shiftDate = parseHeadingDate(heading[1], opts.referenceYear) ?? opts.fallbackShiftDate;
+      const shiftDate =
+        parseHeadingDate(heading[1] ?? '', opts.referenceYear) ?? opts.fallbackShiftDate;
       current = { shiftDate, text: '' };
       sections.push(current);
     } else if (current) {
