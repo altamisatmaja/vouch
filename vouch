@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Thin wrapper around `docker run` for the one-shot CLI mode.
+#   ./vouch sample                       # handover from the bundled sample data (JSON)
+#   ./vouch sample --html                # same, as HTML
+#   ./vouch /path/events.json /path/logs.md
+# Build the image first: docker build -t vouch-handover .
+set -euo pipefail
+
+IMAGE="${VOUCH_IMAGE:-vouch-handover:latest}"
+
+exec docker run --rm -i \
+  -e GEMINI_API_KEY="${GEMINI_API_KEY:-}" \
+  -e GEMINI_MODEL="${GEMINI_MODEL:-gemini-2.0-flash}" \
+  -e LOG_LEVEL="${LOG_LEVEL:-info}" \
+  "$IMAGE" "$@"
