@@ -71,10 +71,21 @@ export const EXTRACTION_SCHEMA = {
             type: 'STRING',
             description: 'Exact verbatim substring from the input, original language.',
           },
-          description: { type: 'STRING', description: 'English description (translate if needed).' },
+          description: {
+            type: 'STRING',
+            description: 'English description (translate if needed).',
+          },
           type: { type: 'STRING', description: 'Best-fit category.' },
-          room: { type: 'STRING', nullable: true, description: 'Room if explicitly stated, else null.' },
-          guest: { type: 'STRING', nullable: true, description: 'Guest if explicitly stated, else null.' },
+          room: {
+            type: 'STRING',
+            nullable: true,
+            description: 'Room if explicitly stated, else null.',
+          },
+          guest: {
+            type: 'STRING',
+            nullable: true,
+            description: 'Guest if explicitly stated, else null.',
+          },
           status: {
             type: 'STRING',
             enum: ['resolved', 'open', 'pending', 'unknown'],

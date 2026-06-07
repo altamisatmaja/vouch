@@ -58,13 +58,26 @@ const HOTEL_WIDE = new Set(['immigration']);
  */
 const TOPIC_RULES: { topic: string; pattern: RegExp }[] = [
   { topic: 'safe', pattern: /\bsafe\b|保险箱/ },
-  { topic: 'identity', pattern: /did ?n['o]?t match|name.*match|booking name|confirm with ota|verify.*passport/ },
+  {
+    topic: 'identity',
+    pattern: /did ?n['o]?t match|name.*match|booking name|confirm with ota|verify.*passport/,
+  },
   { topic: 'immigration', pattern: /immigration|passport|护照|scanner/ },
+  // Occupancy STATE (high priority so an in-house/empty record isn't mislabelled by an
+  // incidental "deposit" mention) — this is what lets the room-205 conflict thread.
+  {
+    topic: 'stay',
+    pattern:
+      /in-house|not slept in|no luggage|door .*ajar|bed .*not slept|checked out early|nobody.*been in/,
+  },
   { topic: 'aircon', pattern: /air-?con|compressor|cooling/ },
   { topic: 'leak', pattern: /leak|dripp?ing|wet[ -]floor|渗水|漏水/ },
   { topic: 'no-show', pattern: /no.?show/ },
   { topic: 'damage', pattern: /damage|cracked|basin/ },
-  { topic: 'message', pattern: /guest[_ ]message|typed note|note handed|handed in a|goodwill credit|system note/ },
+  {
+    topic: 'message',
+    pattern: /guest[_ ]message|typed note|note handed|handed in a|goodwill credit|system note/,
+  },
   { topic: 'medical', pattern: /unwell|ambulance|medication|medical|injur/ },
   { topic: 'deposit', pattern: /deposit|押金/ },
   { topic: 'wifi', pattern: /wi-?fi/ },
@@ -73,7 +86,11 @@ const TOPIC_RULES: { topic: string; pattern: RegExp }[] = [
   { topic: 'noise', pattern: /noise/ },
   { topic: 'keycard', pattern: /keycard|key card/ },
   { topic: 'walkin', pattern: /walk-?in/ },
-  { topic: 'stay', pattern: /check-?in|checked in|check-?out|checkout|in-house|slept in|no luggage|door ajar|occupan/ },
+  {
+    topic: 'stay',
+    pattern:
+      /check-?in|checked in|check-?out|checkout|in-house|slept in|no luggage|door ajar|occupan/,
+  },
 ];
 
 const TOPIC_LABELS: Record<string, string> = {

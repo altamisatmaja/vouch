@@ -14,6 +14,8 @@ export default tseslint.config(
     rules: {
       // The handover must use the structured logger, never raw console.
       'no-console': 'error',
+      // Conventional underscore-prefix opt-out (e.g. Express's required 4th `_next` arg).
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
   {

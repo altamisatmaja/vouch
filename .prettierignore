@@ -3,3 +3,5 @@ dist
 coverage
 package-lock.json
 data
+# Provided/authored markdown docs — not reflowed by Prettier.
+*.md

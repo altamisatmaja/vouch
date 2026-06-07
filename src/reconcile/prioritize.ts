@@ -15,7 +15,10 @@
 import type { Thread, Priority, Flag } from './thread.js';
 
 function threadText(thread: Thread): string {
-  return thread.events.map((e) => e.description).join('\n').toLowerCase();
+  return thread.events
+    .map((e) => e.description)
+    .join('\n')
+    .toLowerCase();
 }
 
 const SAFETY = /\b(fire|smoke|injur|theft|stolen|break-?in|intruder|assault|emergency|gas leak)\b/;

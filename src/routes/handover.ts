@@ -63,7 +63,10 @@ export function createHandoverRouter(client: ModelClient | null): Router {
       shiftDate: input.shiftDate ?? 'auto',
       requestId,
     });
-    log.info({ hasEvents: input.events !== undefined, hasProse: !!input.nightLogs }, 'handover requested');
+    log.info(
+      { hasEvents: input.events !== undefined, hasProse: !!input.nightLogs },
+      'handover requested',
+    );
 
     const handover = await runPipeline(input, { client, log, requestId });
 

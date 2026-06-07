@@ -30,7 +30,8 @@ const CONFLICT_AXES: ConflictAxis[] = [
   },
   {
     label: 'whether the room is occupied',
-    negative: /not slept in|no luggage|nobody|appears? (to be )?(empty|vacant)|checked out early|door .*ajar/,
+    negative:
+      /not slept in|no luggage|nobody|appears? (to be )?(empty|vacant)|checked out early|door .*ajar/,
     positive: /in-house|still in (the )?room|currently (in|staying)|guest is in/,
   },
 ];
@@ -47,11 +48,27 @@ function polarity(text: string, axis: ConflictAxis): Polarity {
 /** Incomplete-entry patterns → the human-readable reason a record is missing something. */
 const INCOMPLETE_RULES: { pattern: RegExp; detail: string }[] = [
   { pattern: /no photos?\b|without photos?/, detail: 'no photo evidence on record' },
-  { pattern: /no (manager )?approval|needs? (manager )?approval|not approved/, detail: 'no manager approval on record' },
-  { pattern: /not (yet )?scanned|never scanned|could not (be )?scanned|couldn'?t (be )?scanned/, detail: 'passport(s) not scanned/submitted' },
-  { pattern: /not (yet )?(collected|submitted)|never (collected|submitted)|no deposit (on file|collected)/, detail: 'item not collected/submitted' },
-  { pattern: /could ?n['o]?t verify|cannot verify|unverified|to confirm|confirm with/, detail: 'not yet verified' },
-  { pattern: /could ?n['o]?t (catch|tell) which room|unknown room|not sure which room/, detail: 'room not identified' },
+  {
+    pattern: /no (manager )?approval|needs? (manager )?approval|not approved/,
+    detail: 'no manager approval on record',
+  },
+  {
+    pattern: /not (yet )?scanned|never scanned|could not (be )?scanned|couldn'?t (be )?scanned/,
+    detail: 'passport(s) not scanned/submitted',
+  },
+  {
+    pattern:
+      /not (yet )?(collected|submitted)|never (collected|submitted)|no deposit (on file|collected)/,
+    detail: 'item not collected/submitted',
+  },
+  {
+    pattern: /could ?n['o]?t verify|cannot verify|unverified|to confirm|confirm with/,
+    detail: 'not yet verified',
+  },
+  {
+    pattern: /could ?n['o]?t (catch|tell) which room|unknown room|not sure which room/,
+    detail: 'room not identified',
+  },
 ];
 
 /** Injection / instruction-like content directed at the tool. Reported, never obeyed. */
@@ -128,7 +145,8 @@ function parseFailureFlags(thread: Thread): Flag[] {
   return [
     {
       type: 'parse-failure',
-      detail: 'Automatic extraction failed for this night log — raw text attached; review manually.',
+      detail:
+        'Automatic extraction failed for this night log — raw text attached; review manually.',
       sourceRefs: uniq(thread.events.filter((e) => e.type === 'unparsed').map((e) => e.sourceRef)),
     },
   ];

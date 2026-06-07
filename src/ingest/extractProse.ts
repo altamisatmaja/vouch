@@ -36,8 +36,18 @@ export interface ExtractProseOptions {
 const SOURCE_REF = 'night-logs.md';
 
 const MONTHS: Record<string, string> = {
-  jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
-  jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
+  jan: '01',
+  feb: '02',
+  mar: '03',
+  apr: '04',
+  may: '05',
+  jun: '06',
+  jul: '07',
+  aug: '08',
+  sep: '09',
+  oct: '10',
+  nov: '11',
+  dec: '12',
 };
 
 /** Collapse all runs of whitespace to single spaces for tolerant substring matching. */
@@ -102,7 +112,8 @@ function unparsedEvent(section: Section, index: number, opts: ExtractProseOption
     type: 'unparsed',
     room: null,
     guest: null,
-    description: 'Automatic extraction failed for this night log — raw text attached for manual review.',
+    description:
+      'Automatic extraction failed for this night log — raw text attached for manual review.',
     status: 'unknown',
     source: 'prose',
     sourceRef: SOURCE_REF,

@@ -35,7 +35,10 @@ const FLAG_META: Record<FlagType, { label: string; classes: string }> = {
   conflict: { label: 'CONFLICT', classes: 'bg-red-50 border-red-300 text-red-800' },
   incomplete: { label: 'INCOMPLETE', classes: 'bg-amber-50 border-amber-300 text-amber-800' },
   suspicious: { label: 'SUSPICIOUS', classes: 'bg-purple-50 border-purple-300 text-purple-800' },
-  'parse-failure': { label: 'PARSE FAILURE', classes: 'bg-slate-50 border-slate-300 text-slate-700' },
+  'parse-failure': {
+    label: 'PARSE FAILURE',
+    classes: 'bg-slate-50 border-slate-300 text-slate-700',
+  },
 };
 
 function chip(label: string, classes: string): string {
