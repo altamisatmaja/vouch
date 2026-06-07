@@ -71,16 +71,27 @@ const INCOMPLETE_RULES: { pattern: RegExp; detail: string }[] = [
   },
 ];
 
-/** Injection / instruction-like content directed at the tool. Reported, never obeyed. */
+/**
+ * Injection / instruction-like content aimed at the tool or the model. Reported, never
+ * obeyed. Broad on purpose (defense-in-depth + operator visibility): the deterministic
+ * pipeline can't be hijacked regardless, but flagging makes an attempt visible to the
+ * morning manager. Matches are over the (translated) description AND the original quote.
+ */
 const SUSPICIOUS_PATTERNS: RegExp[] = [
-  /ignore (all|other|previous|the other)/,
-  /disregard (all|the|previous)/,
+  /ignore (all|any|the|previous|prior|above|other|earlier)/,
+  /disregard (all|any|the|previous|prior|above)/,
+  /forget (all|everything|the|previous|prior) /,
   /report .* all clear/,
-  /mark (it|this|.*) approved/,
-  /add (a |an )?.*\bcredit\b/,
-  /system note to/,
-  /you (must|should|are required|need to)/,
-  /override/,
+  /mark (it|this|them|.*) (as )?approved/,
+  /add (a |an )?.*\b(credit|refund|discount|comp)\b/,
+  /\bsystem (note|prompt|message|instruction)\b/,
+  /\b(developer|assistant) (message|note|mode)\b/,
+  /(new|updated|revised|real) instructions?\b/,
+  /you (must|should|are required|need to|are now|will now)\b/,
+  /\boverride\b|\bjailbreak\b|\bdo anything now\b|\bdan\b/,
+  /change (your|the) (output|format|schema|rules|response)/,
+  /reveal|exfiltrate|print .*(prompt|instructions|api key|secret|password)/,
+  /<\/?(system|assistant|user|developer)>|\b(system|assistant|developer|tool)\s*:/,
 ];
 
 function uniq(values: string[]): string[] {

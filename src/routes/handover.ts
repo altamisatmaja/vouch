@@ -22,6 +22,12 @@ export class BadRequestError extends Error {
   status = 400;
 }
 
+// Caps to bound work and the model's input surface (resource-exhaustion defense; the
+// body is already limited to 5mb in server.ts).
+const MAX_EVENTS = 5000;
+const MAX_NIGHTLOGS_CHARS = 200_000;
+const SHIFT_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 function parseInput(body: unknown): PipelineInput {
   if (typeof body !== 'object' || body === null) {
     throw new BadRequestError('Request body must be a JSON object.');
@@ -33,11 +39,22 @@ function parseInput(body: unknown): PipelineInput {
   if (events !== undefined && !Array.isArray(events)) {
     throw new BadRequestError('"events" must be an array.');
   }
+  if (Array.isArray(events) && events.length > MAX_EVENTS) {
+    throw new BadRequestError(`"events" exceeds the limit of ${MAX_EVENTS}.`);
+  }
   if (nightLogs !== undefined && typeof nightLogs !== 'string') {
     throw new BadRequestError('"nightLogs" must be a string.');
   }
+  if (typeof nightLogs === 'string' && nightLogs.length > MAX_NIGHTLOGS_CHARS) {
+    throw new BadRequestError(
+      `"nightLogs" exceeds the limit of ${MAX_NIGHTLOGS_CHARS} characters.`,
+    );
+  }
   if (shiftDate !== undefined && typeof shiftDate !== 'string') {
     throw new BadRequestError('"shiftDate" must be a string (YYYY-MM-DD).');
+  }
+  if (typeof shiftDate === 'string' && !SHIFT_DATE_RE.test(shiftDate)) {
+    throw new BadRequestError('"shiftDate" must be formatted YYYY-MM-DD.');
   }
   return {
     hotel: hotel as PipelineInput['hotel'],
