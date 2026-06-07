@@ -7,6 +7,7 @@
  * so no real API calls run in tests/CI.
  */
 import { GoogleGenAI, type Schema } from '@google/genai';
+import { config } from '../config.js';
 
 /** A model call constrained to return JSON matching `schema`. */
 export interface ExtractionRequest {
@@ -49,4 +50,14 @@ export class GeminiModelClient implements ModelClient {
     });
     return response.text ?? '';
   }
+}
+
+/**
+ * Build the real model client from configuration, or return null when no API key is
+ * set (the pipeline then fails safe on prose instead of crashing). This is the only
+ * place a concrete client is constructed.
+ */
+export function createModelClient(): ModelClient | null {
+  if (!config.gemini.apiKey) return null;
+  return new GeminiModelClient(config.gemini.apiKey, config.gemini.model);
 }

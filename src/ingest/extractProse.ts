@@ -110,6 +110,15 @@ function unparsedEvent(section: Section, index: number, opts: ExtractProseOption
   };
 }
 
+/**
+ * Build fail-safe unparsed events for every section WITHOUT calling a model — used when
+ * no API key is configured, so a night log is never silently dropped.
+ */
+export function proseFallbackEvents(prose: string, opts: ExtractProseOptions): Event[] {
+  if (!prose || prose.trim().length === 0) return [];
+  return splitIntoSections(prose, opts).map((section, i) => unparsedEvent(section, i, opts));
+}
+
 /** Validate one model-extracted event and convert it to a grounded Event, or null to drop it. */
 function toEvent(
   raw: RawExtractedEvent,

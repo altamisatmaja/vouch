@@ -7,18 +7,28 @@
  * JSON to stdout because the deploy platform captures it for free; shipping to an
  * aggregator (Datadog/Loki) is a production step (see DECISIONS.md), not done here.
  */
-import { pino } from 'pino';
+import { pino, destination } from 'pino';
 import { config } from './config.js';
 
-const isTty = process.stdout.isTTY === true;
+// In CLI mode (invoked with args) logs go to stderr so the handover payload on stdout
+// stays clean and pipeable; in server mode they go to stdout (captured by the platform).
+const isCli = process.argv.length > 2;
+const fd = isCli ? 2 : 1;
+const isTty = (isCli ? process.stderr.isTTY : process.stdout.isTTY) === true;
 
-export const logger = pino({
-  level: config.logLevel,
-  // Pretty output only when attached to a terminal (dev/CLI); raw JSON otherwise.
-  transport: isTty
-    ? { target: 'pino-pretty', options: { translateTime: 'SYS:HH:MM:ss', ignore: 'pid,hostname' } }
-    : undefined,
-});
+export const logger = pino(
+  {
+    level: config.logLevel,
+    // Pretty output only when attached to a terminal (dev/CLI); raw JSON otherwise.
+    transport: isTty
+      ? {
+          target: 'pino-pretty',
+          options: { destination: fd, translateTime: 'SYS:HH:MM:ss', ignore: 'pid,hostname' },
+        }
+      : undefined,
+  },
+  isTty ? undefined : destination(fd),
+);
 
 export interface Correlation {
   hotelId: string;
