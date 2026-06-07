@@ -26,13 +26,23 @@
   _Why: this turns grounding from a good intention into an enforced invariant. The
   model cannot add a fact without pointing at the text it came from — that's what
   neutralizes hallucination._
-- **LLM choice: Google Gemini Flash (free tier), via `@google/genai`, `GEMINI_API_KEY`.**
-  _Why: free and capable enough for the one extraction task; strong multilingual
-  handling for the Mandarin entries (312, 208); native structured/JSON output
-  (`responseSchema`) that makes enforcing the `sourceQuote` invariant easy; and a
-  hosted free tier so the deployed demo runs at no cost when evaluated. The provider
-  sits behind the `ModelClient` interface, so swapping it (e.g. to a local Ollama
-  model) is a one-file change — a reversible decision, not lock-in._
+- **LLM choice: an open-source model on Hugging Face — `Qwen/Qwen2.5-7B-Instruct` —
+  via the OpenAI-compatible Inference Providers router (`HF_TOKEN`).**
+  _Why: open-source/open-weights (no proprietary lock-in); Qwen2.5 is strong on the
+  Mandarin entries (312, 208) and reliable at JSON; small enough for low-cost hosted
+  inference; and the router is OpenAI-compatible, so the same client also works against
+  a self-hosted TGI server (`HF_BASE_URL`) — useful for an air-gapped / on-prem hotel.
+  Called with plain `fetch`, so no new dependency. Gemini Flash is kept as an
+  alternative (`MODEL_PROVIDER=gemini`)._
+  _Reversibility, demonstrated: this started on Gemini and moved to Hugging Face by
+  touching ONLY `src/ingest/modelClient.ts` + config — the prompt, the whole reconcile
+  layer, and all 25 tests were unchanged. That's the payoff of boxing the model behind
+  one interface._
+  _The router has no native schema-enforcement field (unlike Gemini's `responseSchema`),
+  so the JSON shape is described in the system message and `response_format:
+  json_object` is requested; the deterministic `sourceQuote` substring guard and a
+  fence-tolerant JSON parse make up the difference — grounding does not depend on the
+  provider being well-behaved._
 - **Node.js + Express backend** (TypeScript), one endpoint that accepts data and
   returns a handover.
 - **Cross-night reconciliation** via shift-based threading + 3-bucket classification.
@@ -164,6 +174,13 @@ The point the brief stresses most.
   rendered — the night log was attached as a flagged `parse-failure` item instead of a
   false "all clear". An AI step you can lose without lying is worth more than a clever
   one you can't.
+- **Swapping to the open model earned its keep as a fuzz test.** Qwen tagged the
+  corridor leak with `room: "215"` where the JSON had `room: null`, which split the
+  thread and made a resolved issue look open. The model didn't break grounding — it
+  exposed a latent threading assumption (room-scoped vs location-scoped). The fix was
+  in deterministic code (treat `leak` as location-keyed), not the prompt. Different
+  models disagree on the fuzzy edges; that's exactly why the decisions can't live in
+  the model.
 
 ---
 

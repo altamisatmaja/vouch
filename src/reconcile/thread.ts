@@ -47,8 +47,14 @@ export interface Thread {
   flags?: Flag[];
 }
 
-/** Topics that are hotel-wide and key on topic alone (ignore the room). */
-const HOTEL_WIDE = new Set(['immigration']);
+/**
+ * Topics that key on topic alone (ignore the room) because they are hotel-wide or
+ * location-scoped, not room-scoped: immigration spans many rooms; a corridor leak is a
+ * location ("near 215"). This also keeps a thread intact when sources disagree on the
+ * room (e.g. the JSON leak has room=null but the prose names "215") — otherwise the
+ * issue splits and a later "resolved" no longer cancels an earlier "still open".
+ */
+const HOTEL_WIDE = new Set(['immigration', 'leak']);
 
 /**
  * Ordered topic rules; first match wins, tested against "type + description".

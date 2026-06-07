@@ -17,7 +17,10 @@ COPY data ./data
 
 ENV NODE_ENV=production
 ENV PORT=3000
+# Default provider: open-source model on Hugging Face. Override with MODEL_PROVIDER=gemini.
+ENV MODEL_PROVIDER=huggingface
 EXPOSE 3000
 
-# No args -> server. Args (e.g. "sample") -> CLI. GEMINI_API_KEY is passed at run time.
+# No args -> server. Args (e.g. "sample") -> CLI. The model credential (HF_TOKEN, or
+# GEMINI_API_KEY when MODEL_PROVIDER=gemini) is passed at run time, never baked in.
 ENTRYPOINT ["npx", "tsx", "src/index.ts"]

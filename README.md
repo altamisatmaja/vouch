@@ -40,8 +40,14 @@ Requires Node.js ≥ 20.
 
 ```bash
 npm install
-cp .env.example .env        # add GEMINI_API_KEY to enable prose extraction (optional)
+cp .env.example .env        # add HF_TOKEN to enable prose extraction (optional)
 ```
+
+The model is an **open-source model on Hugging Face** (default
+`Qwen/Qwen2.5-7B-Instruct`, strong on the Mandarin entries) called via the
+OpenAI-compatible Inference Providers router — set `HF_TOKEN`. The provider is
+swappable: set `MODEL_PROVIDER=gemini` (+ `GEMINI_API_KEY`) for Gemini, or point
+`HF_BASE_URL` at a self-hosted TGI endpoint. Only `src/ingest/modelClient.ts` knows.
 
 **One-shot CLI** (prints the handover and exits; logs go to stderr, payload to stdout):
 
@@ -73,9 +79,9 @@ curl -X POST http://localhost:3000/handover \
 `POST /handover` returns JSON by default, or HTML with `?format=html` /
 `Accept: text/html`. Errors return `{ error, requestId }` with the right status.
 
-> **No API key, or the model fails?** The pipeline **fails safe**: the night log is
+> **No token, or the model fails?** The pipeline **fails safe**: the night log is
 > attached as a `parse-failure` item flagged for manual review — never a false
-> "all clear". (Verified live against a real Gemini 429 during the build.)
+> "all clear". (Verified live against a real provider error during the build.)
 
 ## Deployed demo
 
@@ -90,8 +96,8 @@ curl "https://vouch.altamis.dev/handover/sample?format=html"
 
 ```bash
 docker build -t vouch-handover .
-docker run --rm -p 3000:3000 -e GEMINI_API_KEY=$GEMINI_API_KEY vouch-handover   # server
-./vouch sample                                                                  # one-shot CLI
+docker run --rm -p 3000:3000 -e HF_TOKEN=$HF_TOKEN vouch-handover   # server
+HF_TOKEN=$HF_TOKEN ./vouch sample                                   # one-shot CLI
 ```
 
 The `./vouch` wrapper passes its arguments through to the container's CLI mode.

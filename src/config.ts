@@ -35,18 +35,38 @@ function loadDotEnv(path = resolve(process.cwd(), '.env')): void {
 
 loadDotEnv();
 
+/** Which provider backs the single extraction step. */
+export type ModelProvider = 'huggingface' | 'gemini';
+
 export interface Config {
   port: number;
   logLevel: string;
+  provider: ModelProvider;
+  /** Open-source model on Hugging Face (default provider). */
+  hf: {
+    apiKey: string | undefined;
+    model: string;
+    baseUrl: string;
+  };
+  /** Alternative provider: Google Gemini. */
   gemini: {
     apiKey: string | undefined;
     model: string;
   };
 }
 
+const provider: ModelProvider = process.env.MODEL_PROVIDER === 'gemini' ? 'gemini' : 'huggingface';
+
 export const config: Config = {
   port: Number(process.env.PORT ?? 3000),
   logLevel: process.env.LOG_LEVEL ?? 'info',
+  provider,
+  hf: {
+    // HF token (https://huggingface.co/settings/tokens). Accept a few common var names.
+    apiKey: process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_KEY ?? process.env.HF_API_KEY,
+    model: process.env.HF_MODEL ?? 'Qwen/Qwen2.5-7B-Instruct',
+    baseUrl: process.env.HF_BASE_URL ?? 'https://router.huggingface.co/v1',
+  },
   gemini: {
     apiKey: process.env.GEMINI_API_KEY,
     model: process.env.GEMINI_MODEL ?? 'gemini-flash-latest',

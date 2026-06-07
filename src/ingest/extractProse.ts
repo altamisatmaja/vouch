@@ -173,10 +173,19 @@ function toEvent(
   };
 }
 
+/** Strip ```json fences / surrounding prose so a slightly chatty model still parses. */
+function unwrapJson(text: string): string {
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
+  const candidate = (fenced ? fenced[1]! : text).trim();
+  const start = candidate.indexOf('{');
+  const end = candidate.lastIndexOf('}');
+  return start !== -1 && end > start ? candidate.slice(start, end + 1) : candidate;
+}
+
 /** Parse the model's JSON output defensively; returns [] (not throw) on bad JSON. */
 function parseExtraction(jsonText: string, log: Logger): RawExtractedEvent[] {
   try {
-    const parsed = JSON.parse(jsonText) as ExtractionResult;
+    const parsed = JSON.parse(unwrapJson(jsonText)) as ExtractionResult;
     return Array.isArray(parsed.events) ? parsed.events : [];
   } catch {
     log.warn('model returned non-JSON output; treating section as unparsed');
