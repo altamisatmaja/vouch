@@ -4,7 +4,7 @@
 > required points in `BRIEF.md`. Sections marked _(fill during build)_ get completed
 > before submission.
 
-**Start:** _(record time)_  ·  **End:** _(record time)_
+**Start:** 2026-06-07 ~16:58 · **End:** 2026-06-07 ~19:20 (one focused session, ~2h)
 
 ---
 
@@ -74,7 +74,10 @@
   production scale (see §5).
 - **Full multi-hotel** — the architecture treats `hotelId` as a parameter, but the
   demo focuses on one hotel.
-- _(add other skipped items during build)_
+- **Authentication / multi-tenant API** — out of scope for a 2-hour slice; `hotelId`
+  is already a parameter so it's an additive change, not a rewrite.
+- **Per-item confidence scores & a model-graded eval harness** — the deterministic
+  trap-case tests are higher-signal for this slice; a scored eval is an hours-3–6 item.
 
 ---
 
@@ -98,7 +101,22 @@
   _Why: every handover stays fully reproducible from source — same input, same output,
   always. Storing derived thread state risks it drifting from the raw data (the store
   says "resolved" when the source says otherwise), which would undermine grounding._
-- _(final matching rules filled during build)_
+- **Final matching rules (as built).** Thread key = `room + topic`, where `topic` is
+  derived deterministically from keywords over `type + description`
+  (`src/reconcile/thread.ts`). Three refinements the data forced:
+  - **Hotel-wide topics key on topic alone** (immigration spans rooms 204/207/210/211),
+    so the compliance backlog is ONE thread, not four.
+  - **Room-less topics also key on topic** (the 2nd-floor corridor leak has `room: null`
+    in both formats) so its updates merge.
+  - **An explicit occupancy-state rule wins over an incidental "deposit" mention**, so
+    the room-205 record ("in-house" + "deposit taken") threads with the relief
+    observation ("empty, no luggage") — which is what surfaces that conflict.
+- **Thread status is the latest event's status** (only `resolved` closes a thread). The
+  312 thread stays *open* because its latest event is the guest's dispute, even though
+  the relief log earlier said "settled" — the code never lets a stale "done" win.
+- **Conflicts are detected within a thread by polarity axes** (charged vs not charged;
+  in-house vs empty), negatives tested first so "NOT yet charged" isn't read as a
+  charge. Adding an axis generalizes the detector without touching threading.
 
 ---
 
@@ -131,12 +149,21 @@ The point the brief stresses most.
 
 ## 4. Where AI helped most, and where it got in the way
 
-_(fill during build — skeleton)_
-
-- **Helped most:** multilingual prose extraction (e.g. translating the Mandarin
-  entries — no-show 312 & safe 208) — where a model beats hand-written regex/parsers.
-- **Got in the way:** _(e.g. the model's tendency to "tidy up" things that should be
-  flagged, or to infer status on its own — record real instances during build)_
+- **Helped most:** multilingual prose extraction — turning the Mandarin entries
+  (no-show 312, safe 208) and informal English into structured Events is exactly where
+  a model beats hand-written parsers, and `responseSchema` made the `sourceQuote`
+  invariant cheap to enforce.
+- **Where it had to be fenced in:** the temptation is to let the model decide what's
+  urgent or "resolve" the obvious. That's precisely what would make a wrong handover
+  unexplainable, so the model is boxed to extraction+translation and every decision
+  (threading, status, priority, flags) is deterministic code. The `sourceQuote`
+  substring check earns its keep: a model that paraphrases a quote gets its event
+  dropped, which is the difference between "grounded" and "usually grounded".
+- **A real operational lesson during the build:** the deployed Gemini key hit a free-tier
+  429 (`limit: 0`). Because the model is one bounded, fail-safe step, the handover still
+  rendered — the night log was attached as a flagged `parse-failure` item instead of a
+  false "all clear". An AI step you can lose without lying is worth more than a clever
+  one you can't.
 
 ---
 
@@ -166,5 +193,11 @@ _(fill during build — skeleton)_
 
 ## 6. One thing that surprised me
 
-_(fill during build — one honest observation, e.g. how many traps are planted in the
-data, or unexpected model behavior)_
+How much of the difficulty lives in **threading**, not extraction. The headline traps
+(injection, the 312 conflict) are caught by a couple of focused rules. The subtle work
+is deciding that two records are *the same issue*: the 312 conflict is actually visible
+from the JSON alone (`evt_0010` "NOT yet charged" vs `evt_0012` "charge applied") before
+the relief log ever enters; and `evt_0024`'s incidental "deposit taken" nearly hid the
+room-205 occupancy mismatch by stealing its topic. The grounding headline is real, but
+the reconciliation is where a handover quietly becomes right or wrong — which is why
+that layer is deterministic and the most heavily tested.
